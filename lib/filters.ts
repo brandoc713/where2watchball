@@ -32,17 +32,22 @@ export function savedFilters(value: string | null, football = false): string[] {
   }
 }
 
+export function matchesPlan(
+  id: string,
+  channel: string,
+  league: Game["league"],
+) {
+  if (id === "Antenna") return ["ABC", "NBC", "CBS", "FOX"].includes(channel);
+  if (id === "NBA TV") return channel === "NBA TV";
+  return channelRules({ league })[channel]?.[1].includes(id) ?? false;
+}
+
 // Return matching routes first so a regional feed cannot hide a League Pass warning.
 export function filterGames(games: Game[], selected: string[]) {
   if (!selected.length) return games;
   return games.flatMap((game) => {
     const matches = (channel: string) =>
-      selected.some((id) => {
-        if (id === "Antenna")
-          return ["ABC", "NBC", "CBS", "FOX"].includes(channel);
-        if (id === "NBA TV") return channel === "NBA TV";
-        return channelRules(game)[channel]?.[1].includes(id);
-      });
+      selected.some((id) => matchesPlan(id, channel, game.league));
     const matching = game.channels.filter(matches);
     if (!matching.length) return [];
     return [

@@ -1,4 +1,5 @@
 "use client";
+import Plans from "./plans";
 import {
   filterGames,
   options as nbaOptions,
@@ -299,6 +300,7 @@ function Card({
   );
 }
 export default function Home() {
+  const [plansOpen, openPlans] = useState(false);
   const [teamView, showTeam] = useState(false);
   const [club, selectClub] = useState("");
   const [nfl, setNFL] = useState(false);
@@ -462,6 +464,14 @@ export default function Home() {
             <img src="/icon.svg" width="34" height="34" alt="" />
             where<span>2</span>watchball
           </div>
+          <div className="pageTabs" role="group" aria-label="Main view">
+            <button aria-pressed={!plansOpen} onClick={() => openPlans(false)}>
+              Schedule
+            </button>
+            <button aria-pressed={plansOpen} onClick={() => openPlans(true)}>
+              Plans
+            </button>
+          </div>
           <div className="controls flex items-center">
             <button
               aria-pressed={hide}
@@ -495,432 +505,464 @@ export default function Home() {
               NFL
             </button>
           </div>
-          <h1 className="sr-only">{nfl ? "NFL" : "NBA"} schedule</h1>
-          <button
-            className="today"
-            data-away={teamView || date !== today}
-            onClick={() => {
-              tick(Date.now());
-              showTeam(false);
-              choose("");
-              document.querySelector(".board")?.scrollTo({ left: 0 });
-            }}
-          >
-            <CalendarDays />
-            Today
-          </button>
-        </div>
-        <div className="viewbar">
-          <div className="month">
-            {teamView
-              ? "2026–27 season"
-              : week
-                ? new Intl.DateTimeFormat("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  }).formatRange(selected, dates[6])
-                : selected.toLocaleDateString("en-US", {
-                    weekday: "long",
-                    month: "long",
-                    day: "numeric",
-                    year: "numeric",
-                  })}
-          </div>
-          <div className="switcher" role="group" aria-label="Schedule view">
-            <button
-              aria-pressed={!week && !teamView}
-              onClick={() => {
-                showTeam(false);
-                setWeek(false);
-              }}
-            >
-              Day
-            </button>
-            <button
-              aria-pressed={week}
-              onClick={() => {
-                showTeam(false);
-                setWeek(true);
-              }}
-            >
-              Week
-            </button>
-            {!nfl && (
+          {!plansOpen && (
+            <>
+              <h1 className="sr-only">{nfl ? "NFL" : "NBA"} schedule</h1>
               <button
-                aria-pressed={teamView}
+                className="today"
+                data-away={teamView || date !== today}
                 onClick={() => {
-                  setWeek(false);
-                  showTeam(true);
+                  tick(Date.now());
+                  showTeam(false);
+                  choose("");
+                  document.querySelector(".board")?.scrollTo({ left: 0 });
                 }}
               >
-                Team
+                <CalendarDays />
+                Today
               </button>
-            )}
-          </div>
+            </>
+          )}
         </div>
-        {teamView ? (
-          <label className="teamPicker">
-            NBA team
-            <select
-              value={club}
-              onChange={(e) => {
-                selectClub(e.target.value);
-                save("nba-team", e.target.value);
-              }}
-            >
-              <option value="">Choose a team</option>
-              {Object.entries(teams)
-                .sort((a, b) => a[1].localeCompare(b[1]))
-                .map(([code, name]) => (
-                  <option key={code} value={code}>
-                    {name}
-                  </option>
-                ))}
-            </select>
-          </label>
-        ) : week ? (
-          <div className="weeknav">
-            <button onClick={() => move(-7)}>
-              <ChevronLeft />
-              Previous week
-            </button>
-            <button onClick={() => move(7)}>
-              Next week
-              <ChevronRight />
-            </button>
-          </div>
-        ) : (
-          <nav aria-label="Game dates">
-            <button aria-label="Previous day" onClick={() => move(-1)}>
-              <ChevronLeft />
-            </button>
-            {[-3, -2, -1, 0, 1, 2, 3].map((n) => {
-              const d = shift(selected, n);
-              return (
-                <button
-                  key={n}
-                  aria-current={!n ? "date" : undefined}
-                  aria-label={d.toDateString()}
-                  className={"date d" + Math.abs(n)}
-                  onClick={() => move(n)}
-                >
-                  <span>
-                    {day(d) === today
-                      ? "Today"
-                      : d.toLocaleDateString("en-US", { weekday: "short" })}
-                  </span>
-                  <strong>{d.getDate()}</strong>
-                </button>
-              );
-            })}
-            <button aria-label="Next day" onClick={() => move(1)}>
-              <ChevronRight />
-            </button>
-          </nav>
+        {plansOpen && (
+          <Plans
+            nfl={nfl}
+            filters={filters}
+            update={updateFilters}
+            back={() => openPlans(false)}
+          />
         )}
-        <div className="filters">
-          <div className="filterBar">
-            <button
-              className="filterTrigger"
-              aria-expanded={expanded}
-              aria-controls="subscriptions"
-              onClick={() => expand(!expanded)}
-            >
-              <SlidersHorizontal /> My subscriptions{" "}
-              {filters.length > 0 && <b>{filters.length}</b>} <ChevronDown />
-            </button>
-            {filters.length > 0 && (
-              <button className="textButton" onClick={() => updateFilters([])}>
-                Clear all
+        <div hidden={plansOpen}>
+          <div className="viewbar">
+            <div className="month">
+              {teamView
+                ? "2026–27 season"
+                : week
+                  ? new Intl.DateTimeFormat("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    }).formatRange(selected, dates[6])
+                  : selected.toLocaleDateString("en-US", {
+                      weekday: "long",
+                      month: "long",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
+            </div>
+            <div className="switcher" role="group" aria-label="Schedule view">
+              <button
+                aria-pressed={!week && !teamView}
+                onClick={() => {
+                  showTeam(false);
+                  setWeek(false);
+                }}
+              >
+                Day
               </button>
-            )}
+              <button
+                aria-pressed={week}
+                onClick={() => {
+                  showTeam(false);
+                  setWeek(true);
+                }}
+              >
+                Week
+              </button>
+              {!nfl && (
+                <button
+                  aria-pressed={teamView}
+                  onClick={() => {
+                    setWeek(false);
+                    showTeam(true);
+                  }}
+                >
+                  Team
+                </button>
+              )}
+            </div>
           </div>
-          <div id="subscriptions" hidden={!expanded}>
-            <p>
-              Choose any services you have. Cable/Live TV Streaming includes
-              plans like YouTube TV and Hulu + Live TV. Check that your plan
-              carries the game’s channel. Local blackouts may apply.
-            </p>
-            <div className="chips" role="group" aria-label="Viewing options">
-              {options.map(([id, label]) => {
-                const active = filters.includes(id);
+          {teamView ? (
+            <label className="teamPicker">
+              NBA team
+              <select
+                value={club}
+                onChange={(e) => {
+                  selectClub(e.target.value);
+                  save("nba-team", e.target.value);
+                }}
+              >
+                <option value="">Choose a team</option>
+                {Object.entries(teams)
+                  .sort((a, b) => a[1].localeCompare(b[1]))
+                  .map(([code, name]) => (
+                    <option key={code} value={code}>
+                      {name}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          ) : week ? (
+            <div className="weeknav">
+              <button onClick={() => move(-7)}>
+                <ChevronLeft />
+                Previous week
+              </button>
+              <button onClick={() => move(7)}>
+                Next week
+                <ChevronRight />
+              </button>
+            </div>
+          ) : (
+            <nav aria-label="Game dates">
+              <button aria-label="Previous day" onClick={() => move(-1)}>
+                <ChevronLeft />
+              </button>
+              {[-3, -2, -1, 0, 1, 2, 3].map((n) => {
+                const d = shift(selected, n);
                 return (
                   <button
-                    key={id}
-                    aria-pressed={active}
-                    onClick={() =>
-                      updateFilters(
-                        active
-                          ? filters.filter((v) => v !== id)
-                          : [...filters, id],
-                      )
-                    }
+                    key={n}
+                    aria-current={!n ? "date" : undefined}
+                    aria-label={d.toDateString()}
+                    className={"date d" + Math.abs(n)}
+                    onClick={() => move(n)}
                   >
-                    {active && <Check />}
-                    {label}
+                    <span>
+                      {day(d) === today
+                        ? "Today"
+                        : d.toLocaleDateString("en-US", { weekday: "short" })}
+                    </span>
+                    <strong>{d.getDate()}</strong>
                   </button>
                 );
               })}
+              <button aria-label="Next day" onClick={() => move(1)}>
+                <ChevronRight />
+              </button>
+            </nav>
+          )}
+          <div className="filters">
+            <div className="filterBar">
+              <button
+                className="filterTrigger"
+                aria-expanded={expanded}
+                aria-controls="subscriptions"
+                onClick={() => expand(!expanded)}
+              >
+                <SlidersHorizontal /> My subscriptions{" "}
+                {filters.length > 0 && <b>{filters.length}</b>} <ChevronDown />
+              </button>
+              {filters.length > 0 && (
+                <button
+                  className="textButton"
+                  onClick={() => updateFilters([])}
+                >
+                  Clear all
+                </button>
+              )}
             </div>
-          </div>
-          {filters.length > 0 &&
-            data &&
-            loadedDate === requestDate &&
-            games.length > 0 && (
-              <p role="status">
-                {visible.length} of {games.length} matched ·{" "}
-                {options
-                  .filter(([id]) => filters.includes(id))
-                  .map(([, label]) => label)
-                  .join(", ")}
-              </p>
-            )}
-        </div>
-        {teamView && !club ? (
-          <div className="empty">
-            <CalendarDays />
-            <h2>Choose an NBA team</h2>
-            <p>See upcoming games and past broadcasts in one list.</p>
-          </div>
-        ) : !data || loadedDate !== requestDate ? (
-          <div className="empty">Loading schedule…</div>
-        ) : (
-          <>
-            {(data.stale || data.partial) && games.length > 0 && (
-              <p role="status">
-                {data.stale
-                  ? "Updates unavailable. Showing saved listings."
-                  : "Partial schedule. Some games or scores may be missing."}{" "}
-                <button className="textButton" onClick={() => bump(retry + 1)}>
-                  Retry
+            <div id="subscriptions" hidden={!expanded}>
+              <p>
+                Choose any services you have. Cable/Live TV Streaming includes
+                plans like YouTube TV and Hulu + Live TV. Check that your plan
+                carries the game’s channel. Local blackouts may apply.{" "}
+                <button
+                  className="textButton"
+                  onClick={() => {
+                    openPlans(true);
+                    window.scrollTo(0, 0);
+                  }}
+                >
+                  Compare plans
                 </button>
               </p>
-            )}
-            {teamView ? (
-              <div className="teamSchedule">
-                {["Upcoming games", "Past games"].map((title, index) => {
-                  const rows = visible.filter(
-                    (g) =>
-                      Number(
-                        g.status === "Final" ||
-                          (day(new Date(g.start)) < today &&
-                            g.status !== "Live"),
-                      ) === index,
-                  );
-                  if (!rows.length) return null;
-                  if (index) rows.reverse();
+              <div className="chips" role="group" aria-label="Viewing options">
+                {options.map(([id, label]) => {
+                  const active = filters.includes(id);
                   return (
-                    <section key={title}>
-                      <div className="groupTitle">
-                        <h2>
-                          {title}
-                          <span>{rows.length}</span>
-                        </h2>
-                        <small>Local times</small>
-                      </div>
-                      {rows.map((g) => (
-                        <div key={g.id} className="datedRow">
-                          <time dateTime={g.start}>
-                            <strong>
+                    <button
+                      key={id}
+                      aria-pressed={active}
+                      onClick={() =>
+                        updateFilters(
+                          active
+                            ? filters.filter((v) => v !== id)
+                            : [...filters, id],
+                        )
+                      }
+                    >
+                      {active && <Check />}
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            {filters.length > 0 &&
+              data &&
+              loadedDate === requestDate &&
+              games.length > 0 && (
+                <p role="status">
+                  {visible.length} of {games.length} matched ·{" "}
+                  {options
+                    .filter(([id]) => filters.includes(id))
+                    .map(([, label]) => label)
+                    .join(", ")}
+                </p>
+              )}
+          </div>
+          {teamView && !club ? (
+            <div className="empty">
+              <CalendarDays />
+              <h2>Choose an NBA team</h2>
+              <p>See upcoming games and past broadcasts in one list.</p>
+            </div>
+          ) : !data || loadedDate !== requestDate ? (
+            <div className="empty">Loading schedule…</div>
+          ) : (
+            <>
+              {(data.stale || data.partial) && games.length > 0 && (
+                <p role="status">
+                  {data.stale
+                    ? "Updates unavailable. Showing saved listings."
+                    : "Partial schedule. Some games or scores may be missing."}{" "}
+                  <button
+                    className="textButton"
+                    onClick={() => bump(retry + 1)}
+                  >
+                    Retry
+                  </button>
+                </p>
+              )}
+              {teamView ? (
+                <div className="teamSchedule">
+                  {["Upcoming games", "Past games"].map((title, index) => {
+                    const rows = visible.filter(
+                      (g) =>
+                        Number(
+                          g.status === "Final" ||
+                            (day(new Date(g.start)) < today &&
+                              g.status !== "Live"),
+                        ) === index,
+                    );
+                    if (!rows.length) return null;
+                    if (index) rows.reverse();
+                    return (
+                      <section key={title}>
+                        <div className="groupTitle">
+                          <h2>
+                            {title}
+                            <span>{rows.length}</span>
+                          </h2>
+                          <small>Local times</small>
+                        </div>
+                        {rows.map((g) => (
+                          <div key={g.id} className="datedRow">
+                            <time dateTime={g.start}>
+                              <strong>
+                                {new Date(g.start).toLocaleDateString("en-US", {
+                                  month: "short",
+                                  day: "numeric",
+                                })}
+                              </strong>
                               {new Date(g.start).toLocaleDateString("en-US", {
-                                month: "short",
-                                day: "numeric",
+                                weekday: "short",
                               })}
-                            </strong>
-                            {new Date(g.start).toLocaleDateString("en-US", {
-                              weekday: "short",
-                            })}
-                          </time>
+                            </time>
+                            <Card
+                              allChannels
+                              g={g}
+                              now={now}
+                              hide={hide}
+                              pin={() => {}}
+                            />
+                          </div>
+                        ))}
+                      </section>
+                    );
+                  })}
+                </div>
+              ) : week ? (
+                <div
+                  className="board"
+                  key={date}
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Weekly schedule"
+                >
+                  {dates.map((d, i) => {
+                    const rows = visible.filter(
+                      (g) => day(new Date(g.start)) === keys[i],
+                    );
+                    const hasGames = games.some(
+                      (g) => day(new Date(g.start)) === keys[i],
+                    );
+                    return (
+                      <section className="lane" key={keys[i]}>
+                        <button
+                          className="laneHead"
+                          aria-label={"Open " + d.toDateString()}
+                          aria-current={keys[i] === today ? "date" : undefined}
+                          onClick={() => {
+                            move(i);
+                            setWeek(false);
+                          }}
+                        >
+                          {keys[i] === today
+                            ? "Today"
+                            : d.toLocaleDateString("en-US", {
+                                weekday: "short",
+                              })}{" "}
+                          {d.getDate()}
+                          <span>{rows.length}</span>
+                        </button>
+                        {rows.map((g) => (
                           <Card
-                            allChannels
+                            key={g.id}
                             g={g}
                             now={now}
                             hide={hide}
                             pin={() => {}}
                           />
+                        ))}
+                        {!rows.length && (
+                          <p>
+                            {hasGames
+                              ? "No matches"
+                              : data.stale || data.partial
+                                ? "Listings unavailable"
+                                : "No games"}
+                          </p>
+                        )}
+                      </section>
+                    );
+                  })}
+                </div>
+              ) : (
+                ["Live now", "Upcoming", "Other games", "Finished"].map(
+                  (label) => {
+                    const rows = visible.filter(
+                      (g) => (pins[g.id] || group(g, now)) === label,
+                    );
+                    return rows.length ? (
+                      <section key={label}>
+                        <div className="groupTitle">
+                          <h2>
+                            {label === "Live now" ? (
+                              <Radio />
+                            ) : label === "Finished" ? (
+                              <CheckCircle2 />
+                            ) : (
+                              <Clock3 />
+                            )}
+                            {label}
+                            <span>{rows.length}</span>
+                          </h2>
+                          <small>
+                            Times in{" "}
+                            {selected
+                              .toLocaleTimeString("en-US", {
+                                timeZoneName: "short",
+                              })
+                              .split(" ")
+                              .pop()}
+                          </small>
                         </div>
-                      ))}
-                    </section>
-                  );
-                })}
-              </div>
-            ) : week ? (
-              <div
-                className="board"
-                key={date}
-                tabIndex={0}
-                role="region"
-                aria-label="Weekly schedule"
-              >
-                {dates.map((d, i) => {
-                  const rows = visible.filter(
-                    (g) => day(new Date(g.start)) === keys[i],
-                  );
-                  const hasGames = games.some(
-                    (g) => day(new Date(g.start)) === keys[i],
-                  );
-                  return (
-                    <section className="lane" key={keys[i]}>
-                      <button
-                        className="laneHead"
-                        aria-label={"Open " + d.toDateString()}
-                        aria-current={keys[i] === today ? "date" : undefined}
-                        onClick={() => {
-                          move(i);
-                          setWeek(false);
-                        }}
-                      >
-                        {keys[i] === today
-                          ? "Today"
-                          : d.toLocaleDateString("en-US", {
-                              weekday: "short",
-                            })}{" "}
-                        {d.getDate()}
-                        <span>{rows.length}</span>
-                      </button>
-                      {rows.map((g) => (
-                        <Card
-                          key={g.id}
-                          g={g}
-                          now={now}
-                          hide={hide}
-                          pin={() => {}}
-                        />
-                      ))}
-                      {!rows.length && (
-                        <p>
-                          {hasGames
-                            ? "No matches"
-                            : data.stale || data.partial
-                              ? "Listings unavailable"
-                              : "No games"}
-                        </p>
-                      )}
-                    </section>
-                  );
-                })}
-              </div>
-            ) : (
-              ["Live now", "Upcoming", "Other games", "Finished"].map(
-                (label) => {
-                  const rows = visible.filter(
-                    (g) => (pins[g.id] || group(g, now)) === label,
-                  );
-                  return rows.length ? (
-                    <section key={label}>
-                      <div className="groupTitle">
-                        <h2>
-                          {label === "Live now" ? (
-                            <Radio />
-                          ) : label === "Finished" ? (
-                            <CheckCircle2 />
-                          ) : (
-                            <Clock3 />
-                          )}
-                          {label}
-                          <span>{rows.length}</span>
-                        </h2>
-                        <small>
-                          Times in{" "}
-                          {selected
-                            .toLocaleTimeString("en-US", {
-                              timeZoneName: "short",
-                            })
-                            .split(" ")
-                            .pop()}
-                        </small>
-                      </div>
-                      {rows.map((g) => (
-                        <Card
-                          key={g.id}
-                          g={g}
-                          hide={hide}
-                          now={now}
-                          pin={(open) =>
-                            setPins((p) => ({
-                              ...p,
-                              [g.id]: open ? label : "",
-                            }))
-                          }
-                        />
-                      ))}
-                    </section>
-                  ) : null;
-                },
-              )
-            )}
-            {games.length > 0 && !visible.length && (
-              <div className="empty">
-                <SlidersHorizontal />
-                <h2>No matching games</h2>
-                <p>Some broadcasts may still be unconfirmed.</p>
-                <button
-                  className="textButton"
-                  onClick={() => updateFilters([])}
-                >
-                  Show all games
-                </button>
-              </div>
-            )}
-            {!games.length && (!week || data.partial || data.stale) && (
-              <div className="empty">
-                <CalendarDays />
-                <h2>
-                  {data.partial || data.stale
-                    ? "Schedule unavailable"
-                    : "No games scheduled"}
-                </h2>
-                {data.partial || data.stale ? (
-                  <>
-                    <p>We couldn’t confirm the schedule.</p>
-                    <button
-                      className="textButton"
-                      disabled={busy}
-                      onClick={() => bump(retry + 1)}
-                    >
-                      <RefreshCw />
-                      {busy ? "Checking…" : "Retry"}
-                    </button>
-                  </>
-                ) : (
-                  next && (
-                    <button className="textButton" onClick={() => choose(next)}>
-                      Next game day ·{" "}
-                      {new Date(next + "T12:00:00").toLocaleDateString(
-                        "en-US",
-                        { month: "short", day: "numeric" },
-                      )}{" "}
-                      <ChevronRight />
-                    </button>
-                  )
-                )}
-                <a href={official}>
-                  {nfl ? "NFL" : "NBA"} schedule <ExternalLink />
-                </a>
-              </div>
-            )}
-            <footer>
-              {data.partial
-                ? "Curated listings · Coverage may be incomplete. Check official listings."
-                : "US listings · Regional coverage may vary."}{" "}
-              {data.updated > 0 && (
-                <span>
-                  Updated{" "}
-                  {new Date(data.updated).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                  })}{" "}
-                  at {clock(data.updated)}
-                </span>
+                        {rows.map((g) => (
+                          <Card
+                            key={g.id}
+                            g={g}
+                            hide={hide}
+                            now={now}
+                            pin={(open) =>
+                              setPins((p) => ({
+                                ...p,
+                                [g.id]: open ? label : "",
+                              }))
+                            }
+                          />
+                        ))}
+                      </section>
+                    ) : null;
+                  },
+                )
               )}
-              <br />
-              <a href={official}>
-                Official {nfl ? "NFL" : "NBA"} schedule <ExternalLink />
-              </a>
-            </footer>
-          </>
-        )}
+              {games.length > 0 && !visible.length && (
+                <div className="empty">
+                  <SlidersHorizontal />
+                  <h2>No matching games</h2>
+                  <p>Some broadcasts may still be unconfirmed.</p>
+                  <button
+                    className="textButton"
+                    onClick={() => updateFilters([])}
+                  >
+                    Show all games
+                  </button>
+                </div>
+              )}
+              {!games.length && (!week || data.partial || data.stale) && (
+                <div className="empty">
+                  <CalendarDays />
+                  <h2>
+                    {data.partial || data.stale
+                      ? "Schedule unavailable"
+                      : "No games scheduled"}
+                  </h2>
+                  {data.partial || data.stale ? (
+                    <>
+                      <p>We couldn’t confirm the schedule.</p>
+                      <button
+                        className="textButton"
+                        disabled={busy}
+                        onClick={() => bump(retry + 1)}
+                      >
+                        <RefreshCw />
+                        {busy ? "Checking…" : "Retry"}
+                      </button>
+                    </>
+                  ) : (
+                    next && (
+                      <button
+                        className="textButton"
+                        onClick={() => choose(next)}
+                      >
+                        Next game day ·{" "}
+                        {new Date(next + "T12:00:00").toLocaleDateString(
+                          "en-US",
+                          { month: "short", day: "numeric" },
+                        )}{" "}
+                        <ChevronRight />
+                      </button>
+                    )
+                  )}
+                  <a href={official}>
+                    {nfl ? "NFL" : "NBA"} schedule <ExternalLink />
+                  </a>
+                </div>
+              )}
+              <footer>
+                {data.partial
+                  ? "Curated listings · Coverage may be incomplete. Check official listings."
+                  : "US listings · Regional coverage may vary."}{" "}
+                {data.updated > 0 && (
+                  <span>
+                    Updated{" "}
+                    {new Date(data.updated).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                    })}{" "}
+                    at {clock(data.updated)}
+                  </span>
+                )}
+                <br />
+                <a href={official}>
+                  Official {nfl ? "NFL" : "NBA"} schedule <ExternalLink />
+                </a>
+              </footer>
+            </>
+          )}
+        </div>
       </main>
     </div>
   );

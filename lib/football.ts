@@ -1,0 +1,85 @@
+import names from "./nfl-teams.json";
+export const footballTeams: Record<string, string> = names;
+export const footballColors: Record<string, string> = {
+  ARI: "97233f",
+  ATL: "a71930",
+  BAL: "241773",
+  BUF: "00338d",
+  CAR: "00658a",
+  CHI: "0b162a",
+  CIN: "b33600",
+  CLE: "311d00",
+  DAL: "003594",
+  DEN: "002244",
+  DET: "006aa0",
+  GB: "203731",
+  HOU: "03202f",
+  IND: "002c5f",
+  JAX: "006778",
+  KC: "c00c30",
+  LV: "171717",
+  LAC: "006794",
+  LAR: "003594",
+  MIA: "006d76",
+  MIN: "4f2683",
+  NE: "002244",
+  NO: "51472b",
+  NYG: "0b2265",
+  NYJ: "125740",
+  PHI: "004c54",
+  PIT: "222222",
+  SF: "aa0000",
+  SEA: "002244",
+  TB: "a71930",
+  TEN: "0c2340",
+  WSH: "5a1414",
+};
+export const nflOfficial = "https://www.nfl.com/schedules/";
+export const footballRules: Record<string, [string, string[], string]> = {
+  CBS: [
+    "Local CBS by antenna or Paramount+ · Check your market",
+    ["Live TV", "Paramount+"],
+    "https://www.paramountplus.com/shows/nfl-on-cbs/",
+  ],
+  FOX: [
+    "Local FOX by antenna or FOX One · Check your market",
+    ["Live TV", "FOX One"],
+    "https://www.foxone.com/",
+  ],
+  NBC: [
+    "Free with antenna or stream on Peacock",
+    ["Live TV", "Peacock"],
+    "https://www.peacocktv.com/sports/nfl",
+  ],
+  ABC: [
+    "Free with antenna where available",
+    ["Live TV", "ESPN Unlimited"],
+    "https://www.espn.com/watch/",
+  ],
+  ESPN: [
+    "ESPN Unlimited or qualifying TV plan",
+    ["Live TV", "ESPN Unlimited"],
+    "https://www.espn.com/watch/",
+  ],
+  "NFL Network": [
+    "TV plan with NFL Network or NFL+",
+    ["Live TV", "NFL+"],
+    "https://www.nfl.com/network/",
+  ],
+  "Prime Video": [
+    "Amazon Prime or Prime Video",
+    ["Prime Video"],
+    "https://www.primevideo.com/",
+  ],
+  Netflix: ["Netflix subscription", ["Netflix"], "https://www.netflix.com/"],
+  "Sunday Ticket": [
+    "Out-of-market Sunday afternoon games only",
+    ["Sunday Ticket"],
+    "https://tv.youtube.com/learn/nflsundayticket/",
+  ],
+  "NFL+": [
+    "Local and primetime games on phone or tablet only",
+    ["NFL+"],
+    "https://www.nfl.com/plus/",
+  ],
+};
